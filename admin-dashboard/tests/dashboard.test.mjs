@@ -77,6 +77,10 @@ test('booking and administration flows through Next.js and FastAPI', { skip: !fi
   } });
   assert.equal(login.admin.role, 'owner');
   assert.ok(login.admin.permissions.includes('bookings.assign'));
+  const maintenance = await send('/admin/maintenance?section=plans');
+  assert.equal(maintenance.plans.length, 3);
+  assert.equal(maintenance.metrics.active, 0);
+  assert.deepEqual((await send('/admin/maintenance?section=solar')).jobs, []);
   const previousToken = owner.bearer;
   const previousCookie = owner.cookie;
   await send('/admin/auth/refresh', { method: 'POST' });

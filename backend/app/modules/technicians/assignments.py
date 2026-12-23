@@ -85,6 +85,8 @@ def _record_assignment(
         )
     else:
         booking.updated_at = now
+        from app.modules.maintenance.service import transition
+        transition(db, booking, BookingStatus.ASSIGNED, admin_id, "admin")
     record_audit(
         db, "booking_reassigned" if previous else "booking_assigned",
         actor_id=admin_id, resource_id=row.id, resource_type="booking_assignment",

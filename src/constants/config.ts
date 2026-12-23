@@ -15,5 +15,6 @@ export const appConfig = {
   storage: {
     locale: '@solar-care/locale',
     onboarding: '@solar-care/onboarding',
+    construction: '@solar-care/energy/construction',
   },
 } as const;

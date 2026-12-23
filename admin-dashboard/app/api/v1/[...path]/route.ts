@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server';
 
 const authCookie = 'solar_admin_refresh';
 const publicReads = new Set(['services', 'service-areas', 'business', 'availability']);
-const adminGroups = new Set(['auth', 'me', 'users', 'bookings', 'customers', 'dashboard', 'technicians', 'notifications', 'crm']);
+const adminGroups = new Set(['auth', 'me', 'users', 'bookings', 'customers', 'dashboard', 'technicians', 'notifications', 'crm', 'maintenance']);
 const cookieActions = new Set(['login', 'refresh', 'logout', 'logout-all', 'change-password']);
 const maxBody = 65_536;
 
@@ -10,7 +10,7 @@ function fail(status: number, code: string, message: string) {
   return Response.json({ error: { code, message } }, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
-async function readBody(request: NextRequest) {
+async function readBody(request: NextRequest, limit = maxBody) {
   if (!request.body) return undefined;
   const reader = request.body.getReader();
   const decoder = new TextDecoder();
@@ -21,7 +21,7 @@ async function readBody(request: NextRequest) {
       const { value, done } = await reader.read();
       if (done) return body + decoder.decode();
       size += value.byteLength;
-      if (size > maxBody) { await reader.cancel(); throw new RangeError(); }
+      if (size > limit) { await reader.cancel(); throw new RangeError(); }
       body += decoder.decode(value, { stream: true });
     }
   } finally { reader.releaseLock(); }
@@ -71,7 +71,8 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   }
   let body: string | undefined;
   if (method !== 'GET' && !(cookieRoute && path[2] === 'refresh')) {
-    try { body = await readBody(request); } catch (error) {
+    const photo = /^admin\/maintenance\/jobs\/[a-f0-9-]{36}\/photo$/i.test(path.join('/'));
+    try { body = await readBody(request, photo ? 4_201_024 : maxBody); } catch (error) {
       return error instanceof RangeError
         ? fail(413, 'request_too_large', 'The request exceeds the size limit.')
         : fail(400, 'invalid_body', 'Could not read the request body.');

@@ -36,6 +36,7 @@ export function ContactScreen() {
           <Text accessibilityRole="header" style={[typography.heading, styles.title]}>{t('contact.title')}</Text>
           <Text style={[typography.supporting, styles.description]}>{t('contact.description')}</Text>
         </Entrance>
+        <PrimaryButton label={t('serviceRequest.title')} onPress={() => router.navigate(appRoutes.serviceRequest)} />
         <Entrance variant="fade">
           <InfoCard icon={Headset} title={t('contact.welcome.title')} description={t('contact.welcome.description')} style={styles.banner} />
         </Entrance>

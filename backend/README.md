@@ -1,5 +1,7 @@
 # Solar Care API
 
+See [Solar Service and annual care plans](./docs/maintenance.md) for migration, worker, private media and daily operations.
+
 The Python backend lives beside the existing Expo app. It provides installation-based customer authentication, public business information, booking management, admin operations, and technician assignments. See the [production deployment runbook](./docs/deployment.md) for staging, production, migrations, ingress, and recovery.
 
 ## Architecture

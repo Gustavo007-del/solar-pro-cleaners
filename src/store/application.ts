@@ -16,6 +16,7 @@ export type LaunchPhase = 'loading' | 'unavailable' | 'language' | 'onboarding' 
 export function toCustomerProfile(profile: ServerProfile, locale: Locale): CustomerProfile {
   return {
     customerId: profile.id, fullName: profile.full_name, primaryPhone: profile.phone_number,
+    solarCompany: profile.solar_company ?? undefined, solarCapacityKv: profile.solar_capacity_kv ?? undefined,
     alternatePhone: profile.alternate_phone_number ?? undefined, preferredLanguage: locale,
     createdAt: profile.created_at, updatedAt: profile.updated_at,
   };

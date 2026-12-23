@@ -8,6 +8,8 @@ export const navigation: { title: string; entries: NavEntry[] }[] = [
   { title: 'Overview', entries: [{ id: 'dashboard', label: 'Dashboard', icon: LayoutGrid, permissions: ['dashboard.read'] }] },
   { title: 'Operations', entries: [
     { id: 'bookings', label: 'Bookings', icon: CalendarDays, permissions: ['bookings.read'] },
+    { id: 'solar-service', label: 'Solar Service', icon: Wrench, permissions: ['services.manage'] },
+    { id: 'amc', label: 'AMC Management', icon: CalendarCheck2, permissions: ['services.manage'] },
     { id: 'customers', label: 'Customers', icon: Users, permissions: ['customers.read'] },
     { id: 'technicians', label: 'Technicians', icon: Wrench, permissions: ['technicians.read'] },
     { id: 'assignments', label: 'Assignments', icon: ClipboardList, permissions: ['bookings.read', 'technicians.assignments.read'] },

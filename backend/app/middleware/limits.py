@@ -1,3 +1,5 @@
+import re
+
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -31,6 +33,9 @@ class RequestSizeMiddleware:
             await self.app(scope, receive, send)
             return
 
+        photo = scope["method"] == "POST" and re.fullmatch(
+            r"/api/v1/(?:admin/)?maintenance/jobs/[0-9a-fA-F-]{36}/photo", scope["path"])
+        limit = 4_201_024 if photo else self.max_bytes
         lengths = Headers(scope=scope).getlist("content-length")
         if lengths:
             length = lengths[0]
@@ -39,7 +44,7 @@ class RequestSizeMiddleware:
                     scope, receive, send,
                 )
                 return
-            if int(length) > self.max_bytes:
+            if int(length) > limit:
                 await self.reject(scope, receive, send)
                 return
 
@@ -51,7 +56,7 @@ class RequestSizeMiddleware:
                 scope["state"]["client_disconnected"] = True
                 return
             chunk = message.get("body", b"")
-            if len(body) + len(chunk) > self.max_bytes:
+            if len(body) + len(chunk) > limit:
                 await self.reject(scope, receive, send)
                 return
             body.extend(chunk)

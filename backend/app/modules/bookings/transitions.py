@@ -36,6 +36,8 @@ def transition_locked_booking(
         ) is not None)
     ):
         raise AppError(409, "assignment_workflow_required", "This status change requires the assignment workflow.")
+    from app.modules.maintenance.service import transition
+    transition(db, booking, target, actor_id, actor_type)
     booking.status = target
     booking.status_version += 1
     booking.updated_at = now

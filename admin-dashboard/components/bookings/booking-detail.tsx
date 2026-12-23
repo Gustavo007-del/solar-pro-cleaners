@@ -13,6 +13,7 @@ import { usePermissions } from '@/providers/app-providers';
 import { routes } from '@/services/routes';
 import type { Assignment, Booking, Note, Page } from '@/types/api';
 import { AssignmentDialog, AssignmentTable } from './assignment-workflow';
+import { BookingWork } from '@/components/maintenance/jobs';
 
 type BookingAction = 'confirm' | 'complete' | 'cancel' | 'assign' | 'reassign' | 'unassign' | 'follow-up';
 
@@ -49,6 +50,8 @@ function BookingRecord({ booking, refresh, busy }: { booking: Booking; refresh: 
   return <>
     <Heading title={booking.booking_reference} description={booking.service_name + ' · ' + requestedDate}
       actions={<><Badge value={status} /><Refresh run={refresh} busy={busy} /></>} />
+    {can('services.manage') && ['621a2071-c190-445b-a2af-c28857b90001', '621a2071-c190-445b-a2af-c28857b90002'].includes(booking.service_id) &&
+      <BookingWork id={booking.id} />}
     <div className="wide-split">
       <div className="stack">
         <Panel title="Booking details"><div className="panel-body"><Details items={[

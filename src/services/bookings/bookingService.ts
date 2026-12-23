@@ -9,6 +9,7 @@ import { bookingStatuses, normalizeBookingStatus, type Booking, type BookingCard
 const timestamp = z.iso.datetime({ offset: true });
 const card = z.object({
   id: z.uuid(), booking_reference: z.string(), status: z.string(), service_name: z.string(),
+  service_id: z.uuid().optional(),
   service_date: z.iso.date().nullable(), estimated_amount: money.nullable(), currency: z.string().regex(/^[A-Z]{3}$/),
   created_at: timestamp, address_summary: z.string().nullable(),
 });
@@ -43,6 +44,7 @@ function toCard(item: z.infer<typeof card>): BookingCardData {
   return {
     id: item.id, reference: item.booking_reference, status: normalizeBookingStatus(item.status),
     serviceName: item.service_name, serviceDate: item.service_date, estimatedAmount: item.estimated_amount,
+    serviceId: item.service_id,
     currency: item.currency, createdAt: item.created_at, addressSummary: item.address_summary,
   };
 }

@@ -122,21 +122,30 @@ def create_booking(
 def create_booking_for_locked_customer(
     db: Session, customer: Customer, data: BookingCreate, *,
     key_hash: str | None = None, request_hash: str | None = None, admin_id: UUID | None = None,
+    internal_name: str | None = None,
 ) -> BookingDetails:
     address = data.address
     if data.saved_address_id is not None:
         address = resolve_saved_address(db, customer.id, data.saved_address_id, data.address_overrides)
-    service = require_active_service(db, data.service_id, lock=True)
+    if internal_name is None:
+        service_name = require_active_service(db, data.service_id, lock=True).name
+    else:
+        # Only the maintenance module can select these unpublished services.
+        from app.modules.maintenance.service import AMC, SOLAR
+        if data.service_id not in (AMC, SOLAR):
+            raise ValueError("Invalid maintenance service")
+        service_name = internal_name
     coverage_matched = validate_booking_details(db, data.service_date, address)
 
     now = utc_now()
     booking_id = uuid4()
-    pricing = _pricing_snapshot(db, booking_id, service.id, data.pricing.panel_quantity, now)
+    pricing = (BookingPricingSnapshot(booking_id=booking_id, currency="INR") if internal_name else
+               _pricing_snapshot(db, booking_id, data.service_id, data.pricing.panel_quantity, now))
     _insert_booking(db, {
-        "id": booking_id, "customer_id": customer.id, "service_id": service.id,
+        "id": booking_id, "customer_id": customer.id, "service_id": data.service_id,
         "status": BookingStatus.PENDING, "status_version": 0, "service_date": data.service_date,
         "customer_name_snapshot": customer.full_name, "customer_phone_snapshot": customer.phone_number,
-        "alternate_phone_snapshot": customer.alternate_phone_number, "service_name_snapshot": service.name,
+        "alternate_phone_snapshot": customer.alternate_phone_number, "service_name_snapshot": service_name,
         "customer_instructions": data.customer_instructions, "coverage_matched": coverage_matched,
         "idempotency_key_hash": key_hash, "request_hash": request_hash, "created_at": now, "updated_at": now,
     })

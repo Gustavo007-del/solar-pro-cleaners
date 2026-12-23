@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CalendarDays, FileText, Headset, Settings, Shield, Trash2 } from 'lucide-react-native';
+import { CalendarDays, FileText, Headset, Settings, Shield, Sun, Trash2 } from 'lucide-react-native';
 import { StyleSheet, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -37,6 +37,7 @@ export function ProfileScreen() {
             <PrimaryButton fullWidth label={t('booking.customer.edit')} onPress={() => router.push(appRoutes.editProfile)} />
             <Entrance variant="fade">
               <AccountMenu items={[
+                { icon: Sun, label: t('myHome.title'), description: t('myHome.entry'), onPress: () => router.navigate(appRoutes.myHome) },
                 { icon: CalendarDays, label: t('nav.bookings'), description: t('profile.menu.bookings'), onPress: () => router.navigate(appRoutes.myBookings) },
                 { icon: Settings, label: t('nav.settings'), description: t('profile.menu.settings'), onPress: () => router.push(appRoutes.settings) },
                 { icon: Shield, label: t('legal.privacy'), onPress: () => router.push(appRoutes.privacy) },

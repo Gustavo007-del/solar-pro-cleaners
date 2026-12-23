@@ -2,6 +2,7 @@
 
 import logging
 import signal
+from time import monotonic
 from threading import Event
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -12,6 +13,7 @@ from app.core.database import create_database
 from app.core.logging import configure_logging
 from app.models import registry as _model_registry  # Resolve foreign keys in this standalone process.
 from app.modules.customers.credentials import utc_now
+from app.modules.maintenance.scheduler import run_maintenance
 from app.modules.notifications.expo import ExpoClient, ExpoFailure
 from app.modules.notifications.queue import (
     claim_campaigns, claim_receipts, claim_sends, recover_and_finalize, store_receipts, store_sends,
@@ -64,8 +66,19 @@ def main() -> None:
     signal.signal(signal.SIGINT, stop_worker)
     logger.info("notification_worker_started", extra={"event": "notification_worker_started"})
     delay = settings.notification_poll_seconds
+    next_maintenance = 0
     try:
         while not stop.is_set():
+            if monotonic() >= next_maintenance:
+                try:
+                    with database.sessions() as db:
+                        count = run_maintenance(db, settings.notification_claim_limit)
+                    if count:
+                        logger.info("maintenance_bookings_created", extra={"event": "maintenance_bookings_created", "count": count})
+                    next_maintenance = monotonic() + (5 if count else 300)
+                except Exception as exc:
+                    logger.error("maintenance_failed", extra={"event": "maintenance_failed", "error_code": type(exc).__name__})
+                    next_maintenance = monotonic() + 60
             try:
                 with database.sessions() as db:
                     run_cycle(db, settings, expo, stop)

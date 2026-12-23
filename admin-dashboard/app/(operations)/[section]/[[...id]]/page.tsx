@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { entries } from '@/lib/navigation';
 import { Loading } from '@/components/shared';
 import { Overview } from '@/components/dashboard/overview';
+import { Maintenance } from '@/components/maintenance/maintenance';
 import { BookingList } from '@/components/bookings/booking-list';
 import { BookingDetail } from '@/components/bookings/booking-detail';
 import { Customers, CustomerRecord } from '@/components/customers/customers';
@@ -34,6 +35,7 @@ export default async function Section({ params }: Props) {
   else if (key) notFound();
   else {
     const pages: Record<string, ReactNode> = {
+      amc: <Maintenance />, 'solar-service': <Maintenance solar />,
       dashboard: <Overview />, assignments: <BookingList assignments />, 'service-areas': <ServiceAreas />,
       availability: <AvailabilityPage />, business: <BusinessSettings />, 'booking-reports': <BookingReports />,
       'customer-reports': <CustomerReports />, 'technician-reports': <TechnicianReports />, settings: <AccountSettings />,

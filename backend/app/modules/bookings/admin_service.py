@@ -195,6 +195,13 @@ def record_booking_follow_up(
         coverage = validate_booking_details(db, data.service_date, data.address)
         if data.service_date is not None:
             booking.service_date = data.service_date
+            from app.modules.maintenance.models import Visit
+            from app.modules.maintenance.service import AMC
+            if booking.service_id == AMC:
+                visit = db.scalar(select(Visit).where(Visit.booking_id == booking.id).with_for_update())
+                if visit:
+                    visit.due = data.service_date
+                    visit.requested_date = None
         if data.address is not None:
             booking.coverage_matched = coverage
             db.add(address_snapshot(booking.id, data.address))

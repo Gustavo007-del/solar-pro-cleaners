@@ -47,7 +47,7 @@ export function HomeHeader() {
       >
         {initial
           ? <Text style={[typography.label, styles.initial]} maxFontSizeMultiplier={1.5}>{initial}</Text>
-          : <UserRound color={colors.deep} size={sizes.icon.md} />}
+          : <UserRound color={colors.surface} size={sizes.icon.md} />}
       </AnimatedPressable>
     </View>
   );
@@ -65,9 +65,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.full,
-    backgroundColor: colors.mint,
-    borderColor: colors.border,
+    backgroundColor: colors.deep,
+    borderColor: colors.deep,
     borderWidth: 1,
   },
-  initial: { color: colors.deep },
+  initial: { color: colors.surface },
 });

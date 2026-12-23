@@ -33,9 +33,10 @@ export function openPhoneDialer(value?: string) {
   return openExternalLink(phone ? `tel:${phone}` : undefined);
 }
 
-export async function openWhatsAppChat(value?: string): Promise<ExternalLinkResult> {
+export async function openWhatsAppChat(value?: string, message?: string): Promise<ExternalLinkResult> {
   const phone = normalizeInternationalPhone(value)?.slice(1);
   if (!phone) return 'unavailable';
-  const result = await openExternalLink(`whatsapp://send?phone=${phone}`);
-  return result === 'opened' ? result : openExternalLink(`https://wa.me/${phone}`);
+  const body = message ? `text=${encodeURIComponent(message)}` : '';
+  const result = await openExternalLink(`whatsapp://send?phone=${phone}${body ? '&' + body : ''}`);
+  return result === 'opened' ? result : openExternalLink(`https://wa.me/${phone}${body ? '?' + body : ''}`);
 }

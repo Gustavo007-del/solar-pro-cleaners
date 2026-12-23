@@ -1,6 +1,7 @@
 """Import feature models to populate Alembic's shared metadata."""
 
 from app.models.base import Base
+from app.modules.maintenance.models import Attachment, Estimate, History, Payment, Plan, Repair, Report, Subscription, Visit
 from app.modules.admins.models import AdminAuditLog, AdminLoginBucket, AdminSession, AdminUser
 from app.modules.assistant.models import AIConversation, AIMessage
 from app.modules.bookings.models import Booking, BookingAddress, BookingAdminNote, BookingPricingSnapshot, BookingStatusHistory
@@ -14,6 +15,7 @@ from app.modules.services.models import Service
 from app.modules.technicians.models import BookingAssignment, Technician, TechnicianAvailability, TechnicianLeave
 
 __all__ = [
+    "Attachment", "Estimate", "History", "Payment", "Plan", "Repair", "Report", "Subscription", "Visit",
     "AIConversation", "AIMessage",
     "FollowUp", "Lead", "LeadEvent", "LeadSource",
     "AdminAuditLog", "AdminLoginBucket", "AdminSession", "AdminUser",

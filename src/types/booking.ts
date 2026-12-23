@@ -53,6 +53,7 @@ export type BookingCardData = {
   reference: string;
   status: BookingStatus | 'unknown';
   serviceName: string;
+  serviceId?: string;
   serviceDate: string | null;
   estimatedAmount: string | null;
   currency: string;

@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, Tabs } from 'expo-router';
-import { CalendarDays, House, Phone, Sparkles, UserRound, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, House, Phone, Sparkles, ShieldCheck, type LucideIcon } from 'lucide-react-native';
 import { useEffect, type ComponentProps } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -15,11 +15,11 @@ import { colors, durations, motion, radius, shadows, sizes, spacing, typography 
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-const tabs: Record<string, { label: 'nav.home' | 'nav.bookings' | 'nav.contact' | 'nav.profile'; icon: LucideIcon }> = {
+const tabs: Record<string, { label: 'nav.home' | 'nav.bookings' | 'nav.contact' | 'nav.myPlan'; icon: LucideIcon }> = {
   home: { label: 'nav.home', icon: House },
   'my-bookings': { label: 'nav.bookings', icon: CalendarDays },
   contact: { label: 'nav.contact', icon: Phone },
-  profile: { label: 'nav.profile', icon: UserRound },
+  'my-plan': { label: 'nav.myPlan', icon: ShieldCheck },
 };
 
 const barTop = 25;
@@ -63,7 +63,7 @@ function TabIcon({ icon: Icon, selected }: { icon: LucideIcon; selected: boolean
   return (
     <Animated.View style={[styles.indicator, iconMotion]}>
       <Animated.View style={[styles.highlight, highlight]} />
-      <Icon size={sizes.icon.md} strokeWidth={selected ? 2.4 : 1.8} color={selected ? colors.accent : colors.onHero} />
+      <Icon size={sizes.icon.md} strokeWidth={selected ? 2.4 : 1.8} color={selected ? colors.ink : colors.onHero} />
     </Animated.View>
   );
 }
@@ -101,6 +101,7 @@ export function BottomNavigation({ state, descriptors, navigation, insets }: Tab
   const availableWidth = width - insets.left - insets.right;
   const sideMargin = availableWidth < 350 ? spacing.xs : spacing.sm;
   const barWidth = Math.min(520, Math.max(0, availableWidth - 2 * sideMargin));
+  const visibleTabs = state.routes.filter(route => tabs[route.name]);
 
   function renderTab(route: TabBarProps['state']['routes'][number]) {
     const tab = tabs[route.name];
@@ -127,17 +128,18 @@ export function BottomNavigation({ state, descriptors, navigation, insets }: Tab
   return (
     <View style={[
       styles.shell,
+      state.routes[state.index]?.name === 'my-home' && styles.energyShell,
       { paddingBottom: insets.bottom + spacing.xxs, paddingLeft: insets.left + sideMargin,
         paddingRight: insets.right + sideMargin },
     ]}>
       <View style={[styles.tabs, { width: barWidth }]}>
         <BarBackground width={barWidth} />
         <View accessibilityRole="tablist" style={styles.tabGroup}>
-          {state.routes.slice(0, 2).map(renderTab)}
+          {visibleTabs.slice(0, 2).map(renderTab)}
         </View>
         <AssistantButton />
         <View accessibilityRole="tablist" style={styles.tabGroup}>
-          {state.routes.slice(2).map(renderTab)}
+          {visibleTabs.slice(2).map(renderTab)}
         </View>
       </View>
     </View>
@@ -155,6 +157,7 @@ const styles = StyleSheet.create({
     height: barHeight,
     paddingHorizontal: spacing.xxs,
   },
+  energyShell: { backgroundColor: '#0b1a24' },
   tabGroup: { flex: 1, flexDirection: 'row', minWidth: 0, marginTop: barTop + spacing.xxs, alignSelf: 'flex-start' },
   tab: {
     flex: 1,
@@ -174,7 +177,7 @@ const styles = StyleSheet.create({
   highlight: {
     ...StyleSheet.absoluteFillObject,
     borderRadius: radius.full,
-    backgroundColor: colors.heroLine,
+    backgroundColor: colors.accent,
   },
   assistantButton: { width: 64, height: 54, alignItems: 'center', justifyContent: 'center' },
   orbGlow: { position: 'absolute', width: 54, height: 54, borderRadius: radius.full, backgroundColor: colors.secondary },

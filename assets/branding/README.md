@@ -1,6 +1,6 @@
-# Provisional Solar Care branding
+# Solar Care branding
 
-These assets share a green, white, and yellow solar mark. Replace them with business-approved artwork before publication. Paths are defined in `src/constants/metadata.json`.
+The launcher and splash artwork use the mark in `play-icon.png`. Paths are defined in `src/constants/metadata.json`.
 
 - `icon.png` is the full-bleed launcher and fallback icon.
 - `adaptive-background.png` is the Android adaptive background.

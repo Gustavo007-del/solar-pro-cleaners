@@ -11,3 +11,4 @@ argon2-cffi>=25.1.0,<26
 email-validator>=2.2.0,<3
 python-dotenv
 httpx>=0.28,<1
+Pillow>=11,<13

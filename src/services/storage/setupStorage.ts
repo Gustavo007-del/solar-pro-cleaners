@@ -21,3 +21,11 @@ export async function getOnboardingStatus(): Promise<boolean> {
 export function saveOnboardingStatus() {
   return AsyncStorage.setItem(onboarding, 'complete');
 }
+
+export async function hasOpenedConstruction() {
+  return (await AsyncStorage.getItem(appConfig.storage.construction)) !== null;
+}
+
+export function saveConstructionStatus(status: 'started' | 'complete' | 'skipped') {
+  return AsyncStorage.setItem(appConfig.storage.construction, status);
+}

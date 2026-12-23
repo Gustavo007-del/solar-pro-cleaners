@@ -1,7 +1,7 @@
 import '../global.css';
 
 import * as NavigationBar from 'expo-navigation-bar';
-import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { RotateCcw } from 'lucide-react-native';
 import { useEffect } from 'react';
@@ -51,13 +51,15 @@ export default function RootLayout() {
 
 function StartupSystemBars() {
   const { phase } = useApplication();
-  return <SystemBars darkSurface={phase === 'loading' || phase === 'unavailable'} />;
+  const pathname = usePathname();
+  const startup = phase === 'loading' || phase === 'unavailable';
+  return <SystemBars darkSurface={pathname === '/my-home'} darkBottom={startup || pathname === '/my-home'} />;
 }
 
-function SystemBars({ darkSurface = false }: { darkSurface?: boolean }) {
+function SystemBars({ darkSurface = false, darkBottom = darkSurface }: { darkSurface?: boolean; darkBottom?: boolean }) {
   useEffect(() => {
-    if (Platform.OS === 'android') NavigationBar.setStyle(darkSurface ? 'dark' : 'light');
-  }, [darkSurface]);
+    if (Platform.OS === 'android') NavigationBar.setStyle(darkBottom ? 'dark' : 'light');
+  }, [darkBottom]);
 
   return <StatusBar style={darkSurface ? 'light' : 'dark'} />;
 }

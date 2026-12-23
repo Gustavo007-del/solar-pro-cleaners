@@ -49,7 +49,10 @@ POLICY = (
     ("Information we use",
      "Solar Care uses the contact details, optional solar company and capacity, service addresses, booking details and service notes you provide. "
      "If you choose to share coordinates, we use them to check coverage and identify the service location. "
-     "The service does not track your location in the background."),
+     "The service does not track your location in the background. "
+     "For repairs and annual maintenance we keep visit schedules, estimates, your decisions, service reports, "
+     "payment amounts, methods and receipt references. Optional photos of service issues and completed work "
+     "are stored privately and opened with temporary links. Avoid including people or personal documents in photos."),
     ("How we use it",
      "We use this information to manage accounts, arrange and deliver cleaning visits, provide support and secure the service. "
      "We keep session records, limited request logs and administrative audit records for security and operations."),

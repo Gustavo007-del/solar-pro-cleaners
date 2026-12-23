@@ -11,6 +11,8 @@ export const customerProfileSchema = z.object({
   customerId: z.uuid(),
   fullName: fullNameSchema,
   primaryPhone: indianMobileSchema,
+  solarCompany: z.string().optional(),
+  solarCapacityKv: z.number().optional(),
   alternatePhone: indianMobileSchema.optional(),
   preferredLanguage: z.enum(['en', 'ml']),
   createdAt: z.iso.datetime(),

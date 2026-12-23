@@ -107,37 +107,43 @@ def transition_technician_assignment(
 ) -> AssignmentStatus:
     with db.begin():
         booking, technician, row = _lock_job(db, technician_id, assignment_id)
-        if target not in WORKFLOW_TRANSITIONS.get(row.assignment_status, ()):
-            raise AppError(409, "invalid_assignment_transition", "This assignment status change is unavailable.")
-        if target in (AssignmentStatus.ACCEPTED, AssignmentStatus.IN_PROGRESS) and (
-            not technician.is_active or technician.employment_status != EmploymentStatus.ACTIVE
-        ):
-            raise AppError(409, "technician_inactive", "The technician is not active for this workflow.")
-        if note is not None:
-            note = _validate_note(note)
-            row.operational_note = note
-        if target == AssignmentStatus.REASSIGNMENT_REQUIRED and not note:
-            raise AppError(422, "operational_note_required", "Explain why the assignment cannot be completed.")
+        return advance_locked_job(db, booking, technician, row, target, note=note)
 
-        now = utc_now()
-        row.assignment_status = target
-        booking_target = None
-        if target == AssignmentStatus.ACCEPTED:
-            row.accepted_at = now
-            booking.updated_at = now
-        elif target == AssignmentStatus.IN_PROGRESS:
-            row.started_at = now
-            booking_target = BookingStatus.IN_PROGRESS
-        elif target == AssignmentStatus.COMPLETED:
-            row.completed_at = row.ended_at = now
-            booking_target = BookingStatus.COMPLETED
-        else:
-            row.ended_at = now
-            booking_target = BookingStatus.CONFIRMED
 
-        if booking_target is not None:
-            transition_locked_booking(
-                db, booking, booking_target, now, actor_type="technician", actor_id=technician_id,
-                assignment_workflow=True,
-            )
-        return target
+def advance_locked_job(db, booking, technician, row, target, *, note=None, admin_id=None):
+    """Caller has authenticated the actor and locked the booking and technician."""
+    if target not in WORKFLOW_TRANSITIONS.get(row.assignment_status, ()):
+        raise AppError(409, "invalid_assignment_transition", "This assignment status change is unavailable.")
+    if target in (AssignmentStatus.ACCEPTED, AssignmentStatus.IN_PROGRESS) and (
+        not technician.is_active or technician.employment_status != EmploymentStatus.ACTIVE
+    ):
+        raise AppError(409, "technician_inactive", "The technician is not active for this workflow.")
+    if note is not None:
+        note = _validate_note(note)
+        row.operational_note = note
+    if target == AssignmentStatus.REASSIGNMENT_REQUIRED and not note:
+        raise AppError(422, "operational_note_required", "Explain why the assignment cannot be completed.")
+
+    now = utc_now()
+    row.assignment_status = target
+    booking_target = None
+    if target == AssignmentStatus.ACCEPTED:
+        row.accepted_at = now
+        booking.updated_at = now
+    elif target == AssignmentStatus.IN_PROGRESS:
+        row.started_at = now
+        booking_target = BookingStatus.IN_PROGRESS
+    elif target == AssignmentStatus.COMPLETED:
+        row.completed_at = row.ended_at = now
+        booking_target = BookingStatus.COMPLETED
+    else:
+        row.ended_at = now
+        booking_target = BookingStatus.CONFIRMED
+
+    if booking_target is not None:
+        transition_locked_booking(
+            db, booking, booking_target, now, actor_type="admin" if admin_id else "technician",
+            actor_id=admin_id or technician.id,
+            assignment_workflow=True,
+        )
+    return target

@@ -26,12 +26,13 @@ if (sdkOverride && (!Number.isSafeInteger(targetSdkVersion) || !/^\d+$/.test(sdk
 }
 
 const plugins: NonNullable<ExpoConfig['plugins']> = [
+  ['expo-image-picker', { cameraPermission: false, microphonePermission: false, photosPermission: 'Choose a photo to attach to your solar service request.' }],
   './plugins/withOptionalPortraitFeature',
   'expo-router',
   ['expo-notifications', { defaultChannel: 'general', icon: branding.assets.adaptiveMonochrome, color: palette.deep }],
   '@react-native-community/datetimepicker',
   ['expo-secure-store', { faceIDPermission: false }],
-  ['expo-splash-screen', { image: branding.assets.splash, imageWidth: 160, resizeMode: 'contain', backgroundColor: palette.deep }],
+  ['expo-splash-screen', { image: branding.assets.splash, imageWidth: 160, resizeMode: 'contain', backgroundColor: palette.splashSky }],
   ['expo-navigation-bar', { enforceContrast: true, barStyle: 'dark', visibility: 'visible' }],
   ['expo-location', {
     locationWhenInUsePermission: nativeEnglish.ios.NSLocationWhenInUseUsageDescription,
@@ -78,7 +79,7 @@ export default {
   backgroundColor: palette.canvas,
   icon: branding.assets.icon,
   platforms: ['android', 'ios'],
-  androidStatusBar: { barStyle: 'light-content' },
+  androidStatusBar: { barStyle: 'dark-content' },
   android: {
     package: `${baseId}${variantSuffix}`,
     versionCode: branding.androidVersionCode,

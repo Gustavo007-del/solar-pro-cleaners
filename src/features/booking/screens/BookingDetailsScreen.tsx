@@ -13,6 +13,8 @@ import { appRoutes } from '@/constants/routes';
 import { useApiMessage } from '@/hooks/useApiMessage';
 import { useSaveAction } from '@/hooks/useSaveAction';
 import { ServicePricing } from '@/features/home/components/ServicePricing';
+import { maintenanceIds } from '@/features/maintenance/api';
+import { Job } from '@/features/maintenance/Job';
 import { useApplication } from '@/providers/ApplicationProvider';
 import { bookingService } from '@/services/bookings/bookingService';
 import { normalizeInternationalPhone, openPhoneDialer } from '@/services/contact/externalLinks';
@@ -92,6 +94,7 @@ function BookingDetails({ booking, onChange }: { booking: Booking; onChange: () 
 
   const [callFailed, setCallFailed] = useState(false);
   const technician = cancelled ? null : booking.technician;
+  const maintenance = maintenanceIds.includes(booking.serviceId ?? '');
   const technicianPhone = normalizeInternationalPhone(technician?.phone);
   const showTechnician = !cancelled && booking.status !== 'cancelled' && booking.status !== 'completed';
   const technicianAssigned = booking.status === 'assigned' || booking.status === 'in_progress';
@@ -122,15 +125,16 @@ function BookingDetails({ booking, onChange }: { booking: Booking; onChange: () 
       </Entrance>
 
       <BookingProgressTimeline status={cancelled?.status ?? booking.status} history={cancelled?.history ?? booking.history} />
+      {maintenance && <Job id={booking.id} />}
       <View style={styles.group}>
         <SectionHeader title={t('booking.details.service')} />
         <AppCard><DetailRows rows={[
           { label: t('booking.summary.service'), value: booking.serviceName },
           { label: t('integration.requestedDate'), value: booking.serviceDate
             ? formatBookingDate(booking.serviceDate, i18n.resolvedLanguage) : t('booking.form.datePending') },
-          { label: t('integration.estimate'), value: booking.estimatedAmount !== null
+          ...(!maintenance ? [{ label: t('integration.estimate'), value: booking.estimatedAmount !== null
             ? displayAmount(booking.estimatedAmount, booking.currency)
-            : t(booking.pricing.pricing_type === 'custom_quote' ? 'integration.quote' : 'integration.priceUnknown') },
+            : t(booking.pricing.pricing_type === 'custom_quote' ? 'integration.quote' : 'integration.priceUnknown') }] : []),
           ...(booking.pricing.panel_quantity !== null ? [{
             label: t('integration.panelQuantity'), value: String(booking.pricing.panel_quantity),
           }] : []),

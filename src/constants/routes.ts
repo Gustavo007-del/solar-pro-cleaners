@@ -1,6 +1,8 @@
 export const appRoutes = {
   booking: '/booking',
   assistant: '/assistant',
+  myHome: '/my-home',
+  myPlan: '/(main)/my-plan',
   bookingDetails: '/booking/[bookingId]',
   bookingSuccess: '/booking/success/[bookingId]',
   home: '/(main)/home',
@@ -10,6 +12,7 @@ export const appRoutes = {
   profile: '/(main)/profile',
   registration: '/profile-setup',
   contact: '/(main)/contact',
+  serviceRequest: '/(main)/service-request',
   settings: '/settings',
   editProfile: '/settings/edit-profile',
   accountInformation: '/settings/account',

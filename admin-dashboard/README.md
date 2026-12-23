@@ -29,3 +29,6 @@ python ../admin-dashboard/tests/run_integration.py
 ```
 
 Use `--preview` to keep the local test servers open after the suite. The runner uses fixture accounts and removes its test database on exit.
+#notification
+uv run --python 3.12 --with-requirements requirements.txt python -m app.modules.notifications.worker
+npx expo start --dev-client

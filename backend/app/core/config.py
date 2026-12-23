@@ -92,6 +92,8 @@ class Settings(BaseSettings):
     public_privacy_effective_date: date | None = None
     private_media_bucket: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9-]{0,62}$")
     private_media_max_bytes: int = Field(default=5 * 1024 * 1024, ge=1024, le=25 * 1024 * 1024)
+    private_media_origin: str | None = Field(default=None, pattern=r"^https://[a-zA-Z0-9.-]+$")
+    private_media_key: SecretStr | None = None
 
     allowed_cors_origins: list[str] = Field(default_factory=list)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] | None = None

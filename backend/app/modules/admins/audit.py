@@ -9,6 +9,7 @@ from app.modules.admins.permissions import AdminRole
 from app.modules.bookings.status import BookingStatus
 
 AuditAction = Literal[
+    "amc_updated", "service_estimated", "service_reported", "service_photo_added",
     "login_succeeded", "login_failed", "refresh_replay", "logout", "logout_all", "password_changed",
     "owner_provisioned", "user_created", "user_updated", "role_changed", "account_activated", "account_deactivated",
     "booking_status_changed", "booking_cancelled", "booking_follow_up_recorded", "booking_note_created", "booking_note_updated",

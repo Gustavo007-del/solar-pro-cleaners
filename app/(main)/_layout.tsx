@@ -21,7 +21,10 @@ export default function MainLayout() {
       <Tabs.Screen name="home" />
       <Tabs.Screen name="my-bookings" />
       <Tabs.Screen name="contact" />
-      <Tabs.Screen name="profile" />
+      <Tabs.Screen name="my-plan" />
+      <Tabs.Screen name="service-request" options={{ href: null }} />
+      <Tabs.Screen name="my-home" options={{ sceneStyle: { backgroundColor: '#0b1a24' } }} />
+      <Tabs.Screen name="profile" options={{ href: null }} />
     </Tabs>
   );
 }

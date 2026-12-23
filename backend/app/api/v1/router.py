@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+from app.modules.maintenance.router import router as maintenance_router, admin as maintenance_admin
 
 from app.modules.admins.router import router as admins_router
 from app.modules.admins.dashboard_router import router as admin_dashboard_router
@@ -22,6 +23,7 @@ from app.modules.technicians.assignment_router import router as admin_assignment
 
 router = APIRouter()
 for module_router in (
+    maintenance_router, maintenance_admin,
     system_router, public_info_router, customers_router, bookings_router, services_router, assistant_router,
     locations_router, location_router, saved_addresses_router, business_router, availability_router,
     admins_router, admin_bookings_router, admin_customers_router, admin_dashboard_router,
